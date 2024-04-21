@@ -2,7 +2,6 @@ from classes import Board
 #from classes import PipeManiaState
 
 def rotate180(piece: str) -> str:
-    print(0)
     if piece[0] == 'L':
         if piece[1] == 'V':
             return piece[:-1] + 'H'
@@ -19,7 +18,6 @@ def rotate180(piece: str) -> str:
         return piece[:-1] + 'C'
 
 def rotate90Clock(piece: str) -> str:
-    print(1)
     if piece[1] == 'D':
         return piece[:-1] + 'B'
     if piece[1] == 'E':
@@ -31,7 +29,6 @@ def rotate90Clock(piece: str) -> str:
 
 
 def rotate90AntiClock(piece: str) -> str:
-    print(2)
     if piece[1] == 'D':
         return piece[:-1] + 'C'
     if piece[1] == 'E':
@@ -122,18 +119,67 @@ def convertBoardToGraph(board: Board):
     return adjList
 
 
+
+def dfs(adjList, size):
+    WHITE = 0
+    GREY = 1
+    BLACK = 2
+    colors = []
+    for i in range(size):
+        colors.append(WHITE)
+
+    return dfs_visit(adjList, 0, colors)
+    
+
+
+def dfs_visit(adj_list, node, colors):
+    WHITE = 0
+    GREY = 1
+    BLACK = 2
+
+    colors[node] = GREY
+
+    for adj in adj_list[node]:
+        if colors[adj] == WHITE:
+            dfs_visit(adj_list, adj, colors)
+    
+    colors[adj] = BLACK
+
+    return colors
+    
+
+    
 def goal_test(board: Board) -> bool:
+    WHITE = 0
     adjList = convertBoardToGraph(board)
-    print(adjList)
-    return False
+    colors = dfs(adjList, board.n ** 2)
+    for color in colors:
+        if color == WHITE:
+            return False
+    return True
     
 
 
 
 board = Board.parse_instance()
 board.print_grade()
+print("Is goal?", goal_test(board))
+s1 = result(board, 0, 1, 1)
+s2 = result(board, 0, 1, 1)
+s3 = result(board, 0, 2, 1)
+s4 = result(board, 0, 2, 1)
+s5 = result(board, 1, 0, 1)
+s6 = result(board, 1, 1, 1)
+s7 = result(board, 2, 0, -1) # anti-clockwise (exemplo de uso)
+s8 = result(board, 2, 0, -1) # anti-clockwise (exemplo de uso)
+s9 = result(board, 2, 1, 1)
+s10 = result(board, 2, 1, 1)
+s11 = result(board, 2, 2, 1)
+# Verificar se foi atingida a solução
 
-goal_test(board)
+print("Is goal?", goal_test(s11))
+print("Solution:")
+s11.print_grade()
 
 
 
