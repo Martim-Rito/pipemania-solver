@@ -1,0 +1,22 @@
+Função objetivo
+1)Converter para grafo
+Representar por uma lista de adjacencias
+A peça na linha row e coluna col fica na posição: row * self.n + col na lista de adjacencias
+
+Percorremos cada peça do tabuleiro com for i in range....
+Para cada peça:
+Vamos buscar os vetores das suas adjacencias (verticais e horizontais)
+Testar se conecta com uma delas 
+Se for adiciona o índice representante dessa peça À lista de adjacencias no indice da peça em que estamos
+
+
+Função para calcular indice da peça no vetor atrves da sua linha e coluna: row * self.n + col
+
+4 funções a receber duas peças:
+verifica se se conceta: esq - dir 
+verifica se se concetae: dir - esq 
+verifica se se conecta: cim - baix 
+verifica se se conecta: baix - cim
+
+2) Aplicar DFS com origem em 0
+3) Verificar se visitamos todos 

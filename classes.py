@@ -33,11 +33,13 @@ class Board:
     return [leftValue, rightValue]
   
   def print_grade(self):
-    print(self.grade[1][2])
-    print(self.n)
-    for line in self.grade:
-      for position in line:
-        print(position)
+    for i in range(self.n):
+      for j in range(self.n):
+        if j != self.n - 1:
+          print(self.grade[i][j], end='\t')
+        else: 
+          print(self.grade[i][j])
+
         
   @staticmethod
   def parse_instance():

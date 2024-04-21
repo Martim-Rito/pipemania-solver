@@ -1,0 +1,35 @@
+Formulação do problema:
+
+    1) Estado inicial - Leitura do input - está feito - representamos o board como a matriz com cada peça e ainda
+    o numero de linhas e de colunas (há outras formas de representar um board de forma a minimizar? )
+    Estado - representar para cada peça se esta já está na posição final, para depois, se esta estiver podermos 
+    ver que ações podemos fazer para as que estão ao lado dela
+
+
+    2) Ação - Podemos rodar uma peça do tabuleiro (rodar 90º sentido do relogio: 1, rodar 90º sentido contrario
+    ao do relogio: -1 e rodar 180º: 0) - no entanto para a peça de ligação L só se aplicar rotação 180
+    Ação(row, col, 0/1/-1) - é isto que identifica uma Ação
+    Depois temos de desenhar o metodo actions, que recebe um estado e retorna uma lista de ações a ser feita
+
+    3) Resultado - Recebe um estado e uma ação e retorna o estado resultante da aplicação dessa ação
+    ao estado anterior
+
+
+    4) Objetivo - Função que recebe um estado e verifica se esse estado cumpre o objetivo, ou seja se existe
+    um caminho que liga todas as peças do tabuleiro - verificar se a partir da primeira peça conseguimos visitar
+    todas (ir marcando as que já visitámos - podemos aplicar DFSa um grafo que representa o board?)
+
+
+
+    5) Custo do caminho - não há nenhum custo associado - considera-se custo um para cada mudança que fazemos 
+    porque queremos minimizar o numero de estados entre o estado inicial e o estado final
+
+
+
+Algoritmo de procura:
+1) Procurar nas peças dos limites do board se existe alguma que tem de ter determinada posição e se verificarmos 
+que alguma tem de estar em determinada posição - retornar essas ações e depois no estado resultado temos
+de marcar essa peça como fixada
+2) Depois a partir das novas peças fixadas, tentar arranjar outras peças que tenham de estar numa posição por
+causa da posição dessas - repetir este ciclo até chegarmos ao objetivo (dar true na função objetivo) ou então
+retornar lista de ações vazia (problema sem resolução)
