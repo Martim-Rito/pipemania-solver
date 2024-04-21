@@ -59,29 +59,81 @@ def result(board: Board, row: int, col: int, action: int) -> Board:
 
 
 
+def hasTopConnection(piece:str) -> bool:
+    topConnectedPieces = ['FC', 'BC', 'BE', 'BD', 'VC', 'VD', 'LV']
+    for p in topConnectedPieces:
+        if p == piece:
+            return True
+    return False
+
+def hasBottomConnection(piece:str) -> bool:
+    bottomConnectedPieces = ['FB', 'BB', 'BE', 'BD', 'VB', 'VE', 'LV']
+    for p in bottomConnectedPieces:
+        if piece == p:
+            return True
+    return False
+    
+def hasRightConnection(piece:str) -> bool:
+    rightConnectedPieces = ['FD', 'BC', 'BB', 'BD', 'VB', 'VD', 'LH']
+    for p in rightConnectedPieces:
+        if piece == p:
+            return True
+    return False
+    
+def hasLeftConnection(piece:str) -> bool:
+    leftConnectedPieces = ['FE', 'BC', 'BB', 'BE', 'VC', 'VE', 'LH']
+    for p in leftConnectedPieces:
+        if piece == p:
+            return True
+    return False
+
+
+
+def canConnectTopBottom(topPiece: str, bottomPiece: str) -> bool:
+    return hasBottomConnection(topPiece) and hasTopConnection(bottomPiece)
+
+
+def canConnectLeftRight(leftPiece: str, rightPiece: str) -> bool:
+    return hasLeftConnection(rightPiece) and hasRightConnection(leftPiece)
+
+def convertRowAndColInGraphIdx(row:int, col:int, boardSize:int) -> int:
+    return boardSize * row + col
+
+
+def convertBoardToGraph(board: Board):
+    adjList = [[] for _ in range(board.n ** 2)]
+    for row in range(board.n):
+        for col in range(board.n):
+            idxAdjList = convertRowAndColInGraphIdx(row,col, board.n)
+            hrzAdjPieces = board.adjacent_horizontal_values(row, col)
+            vrtAdjPieces = board.adjacent_vertical_values(row, col)
+            if(hrzAdjPieces[0] != "" and canConnectLeftRight(hrzAdjPieces[0], board.grade[row][col])):   
+                adjList[idxAdjList].append(convertRowAndColInGraphIdx(row, col - 1, board.n)) 
+            
+            if(hrzAdjPieces[1] != "" and canConnectLeftRight(board.grade[row][col], hrzAdjPieces[1])):
+                adjList[idxAdjList].append(convertRowAndColInGraphIdx(row, col + 1, board.n))      
+                             
+            if(vrtAdjPieces[0] != "" and canConnectTopBottom(vrtAdjPieces[0], board.grade[row][col])):   
+                adjList[idxAdjList].append(convertRowAndColInGraphIdx(row - 1, col, board.n)) 
+
+            if(vrtAdjPieces[1] != "" and canConnectTopBottom( board.grade[row][col], vrtAdjPieces[1])):   
+                adjList[idxAdjList].append(convertRowAndColInGraphIdx(row + 1, col, board.n)) 
+    
+    return adjList
+
+
+def goal_test(board: Board) -> bool:
+    adjList = convertBoardToGraph(board)
+    print(adjList)
+    return False
+    
+
+
+
 board = Board.parse_instance()
 board.print_grade()
 
-s1 = result(board, 0, 0, 0)
-s1.print_grade()
-s2 = result(board, 0, 1, 1)
-s2.print_grade()
-s3 = result(board, 2, 2, -1)
-s3.print_grade()
-s4 = result(board, 1, 2, 0)
-s4.print_grade()
-s5 = result(board, 1, 0, -1)
-s5.print_grade()
-s6 = result(board, 2, 1, -1)
-s6.print_grade()
-s7 = result(board, 0, 0, -1)
-s7.print_grade()
-s8 = result(board, 2, 0, 0)
-s8.print_grade()
-s9 = result(board, 2, 1, 1)
-s9.print_grade()
-s10 = result(board, 2, 2,-1)
-s10.print_grade()
+goal_test(board)
 
 
 

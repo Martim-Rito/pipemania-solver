@@ -9,11 +9,11 @@ class Board:
     """ Devolve os valores imediatamente acima e abaixo,
     respectivamente. Devolve string vazia se for fora do quadro"""
     if row <= 0 or row > self.n: 
-        aboveValue = ""  
+        aboveValue =  ""
     else:
         aboveValue = self.grade[row - 1][col]
     if row < -1 or row >= self.n - 1:
-        belowValue = ""  
+        belowValue = ""
     else: 
         belowValue = self.grade[row + 1][col]
     return [aboveValue, belowValue]
@@ -22,7 +22,7 @@ class Board:
     """ Devolve os valores imediatamente à esquerda e à direita,
       respectivamente. Devolve string vazia se for fora do quadro"""
     if col <= 0 or col > self.n:
-        leftValue = "" 
+        leftValue = ""
     else:
         leftValue = self.grade[row][col - 1]
     
@@ -50,6 +50,7 @@ class Board:
             line = text.strip().split("  ")  # Divide a linha em pares de letras
             if not line:  # Se a linha estiver vazia, encerra o loop
                 break
+            
             grade.append(line)  # Adiciona a linha à grade
             
         except EOFError:  # Se alcançar o final do arquivo de entrada, encerra o loop
