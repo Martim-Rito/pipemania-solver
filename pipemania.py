@@ -143,20 +143,35 @@ def dfs_visit(adj_list, node, colors):
         if colors[adj] == WHITE:
             dfs_visit(adj_list, adj, colors)
     
-    colors[adj] = BLACK
+    colors[node] = BLACK
 
     return colors
     
 
+"""
+Função que verifica se existe alguma peça presente no tabuleiro, tem uma ligação para fora do tabuleiro
+"""    
+def verifyNotConectedFronteer(board: Board) -> bool:
+    for i in range(board.n):
+        if hasLeftConnection(board.grade[i][0]):
+            return False
+        if hasRightConnection(board.grade[i][board.n-1]):
+            return False
+        if hasTopConnection(board.grade[0][i]):
+            return False
+        if hasBottomConnection(board.grade[board.n-1][i]):
+            return False
+    return True
+            
     
-def goal_test(board: Board) -> bool:
+def goal_test(board: Board) -> bool: 
     WHITE = 0
     adjList = convertBoardToGraph(board)
     colors = dfs(adjList, board.n ** 2)
     for color in colors:
         if color == WHITE:
             return False
-    return True
+    return verifyNotConectedFronteer(board)
     
 
 
