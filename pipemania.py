@@ -51,8 +51,13 @@ def rotate(piece: str, action: int) -> str:
 
 
 def result(board: Board, row: int, col: int, action: int) -> Board:
-    board.grade[row][col] = rotate(board.grade[row][col], action)
-    return board
+    resultBoardGrade = [[0 for _ in range(board.n)] for _ in range(board.n)]
+    for i in range(board.n):
+        for j in range(board.n):
+            resultBoardGrade[i][j] = board.grade[i][j]
+    resultBoard = Board(resultBoardGrade, board.n)
+    resultBoard.grade[row][col] = rotate(board.grade[row][col], action)
+    return resultBoard
 
 
 
@@ -190,10 +195,17 @@ s8 = result(board, 2, 0, -1) # anti-clockwise (exemplo de uso)
 s9 = result(board, 2, 1, 1)
 s10 = result(board, 2, 1, 1)
 s11 = result(board, 2, 2, 1)
+
 # Verificar se foi atingida a solução
 
+board.print_grade()
 print("Is goal?", goal_test(s11))
 print("Solution:")
+s1.print_grade()
+print("")
+print("")
+s2.print_grade
+print("")
 s11.print_grade()
 
 
