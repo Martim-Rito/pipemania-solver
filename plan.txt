@@ -33,3 +33,25 @@ de marcar essa peça como fixada
 2) Depois a partir das novas peças fixadas, tentar arranjar outras peças que tenham de estar numa posição por
 causa da posição dessas - repetir este ciclo até chegarmos ao objetivo (dar true na função objetivo) ou então
 retornar lista de ações vazia (problema sem resolução)
+
+
+actions - retorna todas as maneira de rodar as peças que não estão fixadas
+Quando rodamos uma peça - fixamo-la para não a podermos rodar mais nesse ramo 
+
+Não evita todas as repetições de estados - aqueles que são provenientes das ações serem independentes da ordem
+Se rodarmos X de uma forma e Y de outra é igual a rodarmso Y de uma e X de outra
+Como resolver o problema da ordem não interessar:
+Nos ramos em que rodamos a peça 0,0 não fixamos mais nenhuma peça (aceitamos todas as combinações)
+Nos ramos em que rodamos a peça (0,1) fixamos a peça (0,0) - já não englobamos todas as combinações com 0,0
+pois elas são englobadas antes
+Por assim adiante
+
+Isto aplica-se sempre que rodamos uma peça
+Sempre que rodamos uma peça de determinado indice, fixamos ela propria e as antes de si, para dps não 
+termos de repetir estados, englobando varias ordens para fazer a mesma coisa
+
+Aplicamos uma DFS fixando a cada estado essas peças
+
+Em vez de fixarmos pondo um F nas peças que não querermos rodar, como não queremos rodar todas as peças
+que estão atras no tabuleiro da peça que já rodamos, vamos guardar o maior indice das peças que já rodámos 
+e só retornamos no actions a possibilidade de rodar as peças com indice maior que esse
