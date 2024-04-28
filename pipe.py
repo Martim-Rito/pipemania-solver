@@ -49,11 +49,11 @@ class Board:
         if row <= 0 or row > self.n: 
             aboveValue =  None
         else:
-            aboveValue = self.get_value(row - 1,col)
+            aboveValue = self.grade[row - 1][col]
         if row < -1 or row >= self.n - 1:
             belowValue = None
         else: 
-            belowValue = self.get_value(row + 1, col)
+            belowValue = self.grade[row + 1][col]
         return (aboveValue, belowValue)
 
 
@@ -64,12 +64,12 @@ class Board:
         if col <= 0 or col > self.n:
             leftValue = None
         else:
-            leftValue = self.get_value(row, col - 1)
+            leftValue = self.grade[row][col - 1]
         
         if col <= -2 or col >= self.n - 1:
             rightValue = None
         else :
-            rightValue = self.get_value(row, col + 1)
+            rightValue = self.grade[row][col + 1]
         return (leftValue, rightValue)
 
 
@@ -77,9 +77,9 @@ class Board:
         for i in range(self.n):
             for j in range(self.n):
                 if j != self.n - 1:
-                    print(self.get_value(i, j), end='\t')
+                    print(self.grade[i][j], end='\t')
                 else: 
-                    print(self.get_value(i, j))
+                    print(self.grade[i][j])
 
 
     @staticmethod
@@ -88,7 +88,7 @@ class Board:
         while True:
             try:
                 text = input()
-                line = text.strip().split("  ")  # Divide o input pelos tabs 
+                line = text.strip().split("\t")  # Divide o input pelos tabs 
                 if not line:  # Termina loop se linha estiver vazia
                     break
                 grade.append(line)  
@@ -329,8 +329,9 @@ if __name__ == "__main__":
     # Criar uma instância de PipeMania:
     problem = PipeMania(board)
     # Obter o nó solução usando a procura em profundidade:
+    problem.board.print()
     goal_node = depth_first_tree_search(problem)
-    # Verificar se foi atingida a solução
+    #Verificar se foi atingida a solução
     print("Is goal?", problem.goal_test(goal_node.state))
     print("Solution:")
     goal_node.state.board.print()

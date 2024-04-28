@@ -207,6 +207,7 @@ def depth_first_tree_search(problem):
 
     while frontier:
         node = frontier.pop()
+        print()
         node.state.board.print()
         if problem.goal_test(node.state):
             return node
