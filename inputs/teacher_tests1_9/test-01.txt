@@ -1,2 +1,2 @@
 VB  VE
-FC	FC
+FC  FC
