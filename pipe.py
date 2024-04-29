@@ -21,11 +21,11 @@ from search import (
 class PipeManiaState:
     state_id = 0
 
-    def __init__(self, board, maxRow, maxCol):
+    def __init__(self, board, minRow, minCol):
         self.board = board
         self.id = PipeManiaState.state_id
-        self.maxRow = maxRow
-        self.maxCol = maxCol
+        self.minRow = minRow
+        self.minCol = minCol
         PipeManiaState.state_id += 1
 
     def __lt__(self, other):
@@ -104,7 +104,7 @@ class Board:
 class PipeMania(Problem):
     def __init__(self, board: Board):
         self.board = board
-        self.initial = PipeManiaState(board, -1, -1)
+        self.initial = PipeManiaState(board, board.n, board.n)
         
     def allActionsPiece(self,piece: str, row: int, col:int):
         if piece[0] == 'L':
@@ -115,17 +115,17 @@ class PipeMania(Problem):
     
     def actions(self, state: PipeManiaState):
         actions = []
-        #Para o primeiro estado linha e coluna começa com -1,
-        # não podemos aceder a essa linha -1, queremos só fazer o loop para as linhas seguintes
-        if state.maxRow != -1: 
-            #Percorre as colunas do resto da linha
-            for col in range(state.maxCol + 1, state.board.n):
-                actions.extend(self.allActionsPiece(state.board.get_value(state.maxRow, col),
-                state.maxRow, col))
         #Percorre todas as colunas da linha a seguir
-        for i in range (state.maxRow + 1, state.board.n):
+        for i in range (state.minRow):
             for j in range(state.board.n):
                 actions.extend(self.allActionsPiece(state.board.get_value(i, j), i, j))
+        #Para o primeiro estado linha e coluna começa com -1,
+        # não podemos aceder a essa linha -1, queremos só fazer o loop para as linhas seguintes
+        if state.minRow != board.n: 
+            #Percorre as colunas do resto da linha
+            for col in range(state.minCol):
+                actions.extend(self.allActionsPiece(state.board.get_value(state.minRow, col),
+                state.minRow, col))
         return actions
 
         
@@ -177,8 +177,8 @@ class PipeMania(Problem):
             return self.rotate90AntiClock(piece)
         print("Error, the action is invalid")
 
-    def maxIndex(self, row1:int, col1:int, row2:int, col2:int) -> (int, int):
-        if row1 > row2 or ((row1 == row2) and (col1 > col2)):
+    def minIndex(self, row1:int, col1:int, row2:int, col2:int) -> (int, int):
+        if row1 < row2 or ((row1 == row2) and (col1 < col2)):
             return (row1, col1)
         return (row2, col2)
 
@@ -194,9 +194,9 @@ class PipeMania(Problem):
         resultBoard = Board(resultBoardGrade, board.n)
         resultBoard.grade[row][col] = self.rotate(board.grade[row][col], typeOfAction)
 
-        (newMaxRow, newMaxCol) = self.maxIndex(row, col, state.maxRow, state.maxCol)
+        (newMinRow, newMinCol) = self.minIndex(row, col, state.minRow, state.minCol)
 
-        return PipeManiaState(resultBoard, newMaxRow, newMaxCol)
+        return PipeManiaState(resultBoard, newMinRow, newMinCol)
 
 
     def hasTopConnection(self, piece:str) -> bool:
@@ -329,7 +329,6 @@ if __name__ == "__main__":
     # Criar uma instância de PipeMania:
     problem = PipeMania(board)
     # Obter o nó solução usando a procura em profundidade:
-    problem.board.print()
     goal_node = depth_first_tree_search(problem)
     #Verificar se foi atingida a solução
     print("Is goal?", problem.goal_test(goal_node.state))
