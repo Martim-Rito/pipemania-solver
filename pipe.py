@@ -98,8 +98,6 @@ class Board:
         board = Board(grade, len(grade))
         return board
 
-    # TODO: outros metodos da classe
-
 
 class PipeMania(Problem):
     def __init__(self, board: Board):
@@ -313,9 +311,127 @@ class PipeMania(Problem):
         # TODO
         pass
 
-    # TODO: outros metodos da classe
+    def cannotConnectTop(self, board: Board, row:int, col: int) -> bool:
+        if row == 0:
+            return True
+        if board.grade[row - 1][col].length() == 3 and not(hasBottomConnection(board.grade[row - 1][col])):
+            return True
+        return False
+
+    def cannotConnectBottom(self, board: Board, row:int, col: int) -> bool:
+        if row == board.n - 1:
+            return True
+        if board.grade[row + 1][col].length() == 3 and not(hasTopConnection(board.grade[row + 1][col])):
+            return True
+        return False
+
+    def cannotConnectLeft(self, board: Board, row:int, col: int) -> bool:
+        if col == 0:
+            return True
+        if board.grade[row][col - 1].length() == 3 and not(hasRightConnection(board.grade[row][col - 1])):
+            return True
+        return False
+
+    def cannotConnectRight(self, board: Board, row:int, col: int) -> bool:
+        if col == board.n - 1:
+            return True
+        if board.grade[row][col + 1].length() == 3 and not(hasLeftConnection(board.grade[row + 1][col])):
+            return True
+        return False
+
+    def hasTopPieceF(self, board: Board, row:int, col: int) -> bool:
+        return row != 0 and board.grade[row - 1][col][0] == 'F'
+
+    def hasBottomPieceF(self, board: Board, row:int, col: int) -> bool:
+        return row != board.n - 1 and board.grade[row + 1][col][0] == 'F'
+
+    def hasLeftPieceF(self, board: Board, row:int, col: int) -> bool:
+        return col != 0 and board.grade[row][col - 1][0] == 'F'
+
+    def hasRightPieceF(self, board: Board, row:int, col: int) -> bool:
+        return col != board.n - 1 and board.grade[row][col + 1][0] == 'F'
 
 
+    """
+    Returns the resulting piece. If can fix the piece, then returns the correct fixed piece with a 
+    F in the end of the string, other wise, returns the same piece (without a F in the end)
+    """
+    def canFixPiece(self, board:Board, row, col) -> str:
+        cannotConnectTop = self.cannotConnectTop(board, row, col)
+        cannotConnectBottom = self.cannotConnectBottom(board, row, col)
+        cannotConnectLeft = self.cannotConnectLeft(board, row, col)
+        cannotConnectRight = self.cannotConnectRight(board, row, col)
+
+        hasTopPieceF = self.hasTopPieceF(board, row, col)
+        hasBottomPieceF = self.hasBottomPieceF(board, row, col)
+        hasLeftPieceF = self.hasLeftPieceF(board, row, col)
+        hasRightPieceF = self.hasRightPieceF(board, row, col)
+
+        if board.grade[row][col][0] == 'V':
+            if (cannotConnectTop and cannotConnectRight) or (cannotConnectRight and hasTopPieceF and 
+            hasLeftPieceF) or (cannotConnectTop and hasBottomPieceF and hasRightPieceF):
+                return 'VEF'
+            if (cannotConnectBottom and cannotConnectRight) or (cannotConnectRight and hasBottomPieceF and 
+            hasLeftPieceF) or (cannotConnectBottom and hasTopPieceF and hasRightPieceF):
+                return 'VCF'
+            if (cannotConnectLeft and cannotConnectTop) or (cannotConnectTop and hasBottomPieceF and 
+            hasLeftPieceF) or (cannotConnectLeft and hasTopPieceF and hasRightPieceF):
+                return 'VBF'
+            if (cannotConnectBottom and cannotConnectLeft) or (cannotConnectBottom and hasTopPieceF and 
+            hasLeftPieceF) or (cannotConnectLeft and hasBottomPieceF and hasRightPieceF):
+                return 'VDF'
+            return board.grade[row][col]
+        if board.grade[row][col][0] == 'L':
+            if cannotConnectTop or cannotConnectBottom or (hasBottomPieceF and hasTopPieceF):
+                return 'LHF'
+            if cannotConnectLeft or cannotConnectRight or (hasRightPieceF and hasLeftPieceF):
+                return 'LVF'
+            return board.grade[row][col]
+        if board.grade[row][col][0] == 'F':
+            if (cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF):
+                return 'FBF'
+            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF):
+                return 'FEF'
+            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectRight or hasRightPieceF):
+                return 'FCF'
+            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF):
+                return 'FDF'
+            return board.grade[row][col]
+        if board.grade[row][col][0] == 'B':
+            if cannotConnectLeft:
+                return 'BDF'
+            if cannotConnectRight:
+                return 'BEF'
+            if cannotConnectTop:
+                return 'BBF'
+            if cannotConnectBottom:
+                return 'BCF'
+        return board.grade[row][col]
+
+    def fixFronteirPieces():
+        #TO DO
+        #Percorrer todas as peças da fronteira (usar board do estado inicial)
+        #ver para cada uma se pode fixar - chamar função - meter igual a valor da função nesse sitio
+        #Se puder adicionar à lista os indices dos adjacentes que ainda não estão fixos- retorna com length 3
+        #Chamar função para fixar peças adjacentes que recebe a lista
+        #Ver se está a alterar no board e no board do estado inicial - é suposto estar a alterar nos dois
+        #Se não tiver por para alterar
+
+        pass
+
+    def fixFronteirPieces(listIndexes: []) -> []:
+        #TO DO
+        #Guardar uma matriz n-n em que para cada entrada guardamos true se ja verificamos se essa
+        # esse peça pode ser fixada neste ciclo - começa a false
+        # Para cada indice da lista, verifica na matriz se ainda nao vimos e depois vemos se podemos fixar,
+        # se pudermos altera valor e acrescenta os indices dos seus adjacentes à lista se nao esta fixa ainda
+        # se a lista de input não for vazia chama a função outra vez para  lista, se não dá return vazio
+        #Desta forma fica em loop até fixar tudo o que der
+
+    #Depois é só atualizar resto do codigo para dar para peças de tamanho 3
+        pass
+
+        
 if __name__ == "__main__":
     # TODO:
     # Ler o ficheiro do standard input,
@@ -334,7 +450,3 @@ if __name__ == "__main__":
     print("Is goal?", problem.goal_test(goal_node.state))
     print("Solution:")
     goal_node.state.board.print()
-
-
-
-    
