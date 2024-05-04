@@ -47,11 +47,11 @@ class Board:
     respectivamente. Devolve None se for fora do quadro"""
     def adjacent_vertical_values(self, row: int, col: int) -> (str, str):
         if row <= 0 or row > self.n: 
-            aboveValue =  None
+            aboveValue =  ""
         else:
             aboveValue = self.grade[row - 1][col]
         if row < -1 or row >= self.n - 1:
-            belowValue = None
+            belowValue = ""
         else: 
             belowValue = self.grade[row + 1][col]
         return (aboveValue, belowValue)
@@ -62,12 +62,12 @@ class Board:
     def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):
         
         if col <= 0 or col > self.n:
-            leftValue = None
+            leftValue = ""
         else:
             leftValue = self.grade[row][col - 1]
         
         if col <= -2 or col >= self.n - 1:
-            rightValue = None
+            rightValue = ""
         else :
             rightValue = self.grade[row][col + 1]
         return (leftValue, rightValue)
@@ -77,9 +77,9 @@ class Board:
         for i in range(self.n):
             for j in range(self.n):
                 if j != self.n - 1:
-                    print(self.grade[i][j], end='\t')
+                    print(self.grade[i][j][:2], end='\t')
                 else: 
-                    print(self.grade[i][j])
+                    print(self.grade[i][j][:2])
 
 
     @staticmethod
@@ -101,7 +101,6 @@ class Board:
 
 class PipeMania(Problem):
     def __init__(self, board: Board):
-        self.board = board
         self.initial = PipeManiaState(board, board.n, board.n)
         
     def allActionsPiece(self,piece: str, row: int, col:int):
@@ -200,28 +199,28 @@ class PipeMania(Problem):
     def hasTopConnection(self, piece:str) -> bool:
         topConnectedPieces = ['FC', 'BC', 'BE', 'BD', 'VC', 'VD', 'LV']
         for p in topConnectedPieces:
-            if p == piece:
+            if p in piece:
                 return True
         return False
 
     def hasBottomConnection(self, piece:str) -> bool:
         bottomConnectedPieces = ['FB', 'BB', 'BE', 'BD', 'VB', 'VE', 'LV']
         for p in bottomConnectedPieces:
-            if piece == p:
+            if p in piece:
                 return True
         return False
         
     def hasRightConnection(self, piece:str) -> bool:
         rightConnectedPieces = ['FD', 'BC', 'BB', 'BD', 'VB', 'VD', 'LH']
         for p in rightConnectedPieces:
-            if piece == p:
+            if p in piece:
                 return True
         return False
         
     def hasLeftConnection(self, piece:str) -> bool:
         leftConnectedPieces = ['FE', 'BC', 'BB', 'BE', 'VC', 'VE', 'LH']
         for p in leftConnectedPieces:
-            if piece == p:
+            if p in piece:
                 return True
         return False
 
@@ -314,28 +313,28 @@ class PipeMania(Problem):
     def cannotConnectTop(self, board: Board, row:int, col: int) -> bool:
         if row == 0:
             return True
-        if board.grade[row - 1][col].length() == 3 and not(hasBottomConnection(board.grade[row - 1][col])):
+        if len(board.grade[row - 1][col]) == 3 and not(self.hasBottomConnection(board.grade[row - 1][col])):
             return True
         return False
 
     def cannotConnectBottom(self, board: Board, row:int, col: int) -> bool:
         if row == board.n - 1:
             return True
-        if board.grade[row + 1][col].length() == 3 and not(hasTopConnection(board.grade[row + 1][col])):
+        if len(board.grade[row + 1][col]) == 3 and not(self.hasTopConnection(board.grade[row + 1][col])):
             return True
         return False
 
     def cannotConnectLeft(self, board: Board, row:int, col: int) -> bool:
         if col == 0:
             return True
-        if board.grade[row][col - 1].length() == 3 and not(hasRightConnection(board.grade[row][col - 1])):
+        if len(board.grade[row][col - 1]) == 3 and not(self.hasRightConnection((board.grade[row][col - 1]))):
             return True
         return False
 
     def cannotConnectRight(self, board: Board, row:int, col: int) -> bool:
         if col == board.n - 1:
             return True
-        if board.grade[row][col + 1].length() == 3 and not(hasLeftConnection(board.grade[row + 1][col])):
+        if len(board.grade[row][col + 1]) == 3 and not(self.hasLeftConnection(board.grade[row][col + 1])):
             return True
         return False
 
@@ -350,6 +349,18 @@ class PipeMania(Problem):
 
     def hasRightPieceF(self, board: Board, row:int, col: int) -> bool:
         return col != board.n - 1 and board.grade[row][col + 1][0] == 'F'
+
+    def hasToConnectTop(self, board: Board, row:int, col: int) -> bool:
+        return row != 0 and len(board.grade[row - 1][col]) == 3 and self.hasBottomConnection(board.grade[row - 1][col])
+
+    def hasToConnectBottom(self, board: Board, row:int, col: int) -> bool:
+        return row != board.n - 1 and len(board.grade[row + 1][col]) == 3 and self.hasTopConnection(board.grade[row + 1][col])
+
+    def hasToConnectLeft(self, board: Board, row:int, col: int) -> bool:
+        return col != 0 and len(board.grade[row][col - 1]) == 3 and self.hasRightConnection(board.grade[row][col - 1])
+
+    def hasToConnectRight(self, board: Board, row:int, col: int) -> bool:
+        return col != board.n - 1 and len(board.grade[row][col + 1]) == 3 and self.hasLeftConnection(board.grade[row][col + 1])
 
 
     """
@@ -367,59 +378,94 @@ class PipeMania(Problem):
         hasLeftPieceF = self.hasLeftPieceF(board, row, col)
         hasRightPieceF = self.hasRightPieceF(board, row, col)
 
+        hasToConnectTop = self.hasToConnectTop(board, row, col)
+        hasToConnectBottom = self.hasToConnectBottom(board, row, col)
+        hasToConnectLeft = self.hasToConnectLeft(board, row, col)
+        hasToConnectRight = self.hasToConnectRight(board, row, col)
+
         if board.grade[row][col][0] == 'V':
             if (cannotConnectTop and cannotConnectRight) or (cannotConnectRight and hasTopPieceF and 
-            hasLeftPieceF) or (cannotConnectTop and hasBottomPieceF and hasRightPieceF):
+            hasLeftPieceF) or (cannotConnectTop and hasBottomPieceF and hasRightPieceF) or (hasToConnectBottom and 
+            hasToConnectLeft) or (hasToConnectLeft and cannotConnectTop) or (hasToConnectBottom and cannotConnectRight) or (hasToConnectLeft
+            and hasLeftPieceF and hasTopPieceF) or (hasToConnectBottom and hasBottomPieceF and hasRightPieceF):
                 return 'VEF'
             if (cannotConnectBottom and cannotConnectRight) or (cannotConnectRight and hasBottomPieceF and 
-            hasLeftPieceF) or (cannotConnectBottom and hasTopPieceF and hasRightPieceF):
+            hasLeftPieceF) or (cannotConnectBottom and hasTopPieceF and hasRightPieceF) or (hasToConnectTop and 
+            hasToConnectLeft) or (hasToConnectTop and cannotConnectRight) or (hasToConnectLeft and cannotConnectBottom) or (hasToConnectLeft
+            and hasLeftPieceF and hasBottomPieceF) or (hasToConnectTop and hasTopPieceF and hasRightPieceF):
                 return 'VCF'
             if (cannotConnectLeft and cannotConnectTop) or (cannotConnectTop and hasBottomPieceF and 
-            hasLeftPieceF) or (cannotConnectLeft and hasTopPieceF and hasRightPieceF):
+            hasLeftPieceF) or (cannotConnectLeft and hasTopPieceF and hasRightPieceF) or (hasToConnectBottom and 
+            hasToConnectRight) or (hasToConnectRight and cannotConnectTop) or (hasToConnectBottom and cannotConnectBLeft) or (hasToConnectRight
+            and hasRightPieceF and hasLeftPieceF) or (hasToConnectBottom and hasBottomPieceF and hasLeftPieceF):
                 return 'VBF'
             if (cannotConnectBottom and cannotConnectLeft) or (cannotConnectBottom and hasTopPieceF and 
-            hasLeftPieceF) or (cannotConnectLeft and hasBottomPieceF and hasRightPieceF):
+            hasLeftPieceF) or (cannotConnectLeft and hasBottomPieceF and hasRightPieceF) or (hasToConnectTop and 
+            hasToConnectRight) or (hasToConnectRight and cannotConnectBottom) or (hasToConnectTop and cannotConnectLeft) or (hasToConnectRight
+            and hasRightPieceF and hasBottomPieceF) or (hasToConnectTop and hasTopPieceF and hasLeftPieceF):
                 return 'VDF'
             return board.grade[row][col]
         if board.grade[row][col][0] == 'L':
-            if cannotConnectTop or cannotConnectBottom or (hasBottomPieceF and hasTopPieceF):
+            if cannotConnectTop or cannotConnectBottom or (hasBottomPieceF and hasTopPieceF) or hasToConnectLeft or hasToConnectRight:
                 return 'LHF'
-            if cannotConnectLeft or cannotConnectRight or (hasRightPieceF and hasLeftPieceF):
+            if cannotConnectLeft or cannotConnectRight or (hasRightPieceF and hasLeftPieceF) or hasToConnectBottom or hasToConnectTop:
                 return 'LVF'
             return board.grade[row][col]
         if board.grade[row][col][0] == 'F':
-            if (cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF):
+            if ((cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF)) or hasToConnectBottom:
                 return 'FBF'
-            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF):
+            if ((cannotConnectBottom or hasBottomPieceF) and (cannotConnectTop or hasTopPieceF) and (cannotConnectRight or hasRightPieceF)) or hasToConnectLeft:
                 return 'FEF'
-            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectRight or hasRightPieceF):
+            if ((cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectRight or hasRightPieceF)) or hasToConnectTop:
                 return 'FCF'
-            if (cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF):
+            if ((cannotConnectBottom or hasBottomPieceF) and (cannotConnectLeft or hasLeftPieceF) and (cannotConnectTop or hasTopPieceF)) or hasToConnectRight:
                 return 'FDF'
             return board.grade[row][col]
         if board.grade[row][col][0] == 'B':
-            if cannotConnectLeft:
+            if cannotConnectLeft or (hasToConnectTop and hasToConnectRight and hasToConnectBottom):
                 return 'BDF'
-            if cannotConnectRight:
+            if cannotConnectRight or (hasToConnectBottom and hasToConnectLeft and hasToConnectTop):
                 return 'BEF'
-            if cannotConnectTop:
+            if cannotConnectTop or (hasToConnectLeft and hasToConnectBottom and hasToConnectRight):
                 return 'BBF'
-            if cannotConnectBottom:
+            if cannotConnectBottom or (hasToConnectLeft and hasToConnectTop and hasToConnectRight):
                 return 'BCF'
         return board.grade[row][col]
 
-    def fixFronteirPieces():
+    def fixPieces(self):
         #TO DO
-        #Percorrer todas as peças da fronteira (usar board do estado inicial)
+        #Percorrer todas as peças (usar board do estado inicial)
         #ver para cada uma se pode fixar - chamar função - meter igual a valor da função nesse sitio
         #Se puder adicionar à lista os indices dos adjacentes que ainda não estão fixos- retorna com length 3
         #Chamar função para fixar peças adjacentes que recebe a lista
         #Ver se está a alterar no board e no board do estado inicial - é suposto estar a alterar nos dois
         #Se não tiver por para alterar
+        board = self.initial.board
+        adjacentList = []
+        for i in range(board.n):
+            for j in range(board.n):
+                board.grade[i][j] = self.canFixPiece(board, i, j)
+                if len(board.grade[i][j]) == 3:
+                    while [i,j] in adjacentList:
+                        adjacentList.remove([i, j])
+                    adjVer = board.adjacent_vertical_values(i, j)
+                    adjHor = board.adjacent_horizontal_values(i, j)
+                    if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
+                        adjacentList.append([i - 1, j])
+                    if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
+                        adjacentList.append([i + 1, j])
+                    if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
+                        adjacentList.append([i, j - 1]) 
+                    if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
+                        adjacentList.append([i, j + 1])
+        if len(adjacentList) != 0:
+            self.fixAdjacentPieces(adjacentList)
+        return
+                
 
-        pass
 
-    def fixFronteirPieces(listIndexes: []) -> []:
+
+    def fixAdjacentPieces(self, listIndexes: []) -> []:
         #TO DO
         #Guardar uma matriz n-n em que para cada entrada guardamos true se ja verificamos se essa
         # esse peça pode ser fixada neste ciclo - começa a false
@@ -428,10 +474,36 @@ class PipeMania(Problem):
         # se a lista de input não for vazia chama a função outra vez para  lista, se não dá return vazio
         #Desta forma fica em loop até fixar tudo o que der
 
-    #Depois é só atualizar resto do codigo para dar para peças de tamanho 3
-        pass
+        #Depois é só atualizar resto do codigo para dar para peças de tamanho 3
+        adjacentList = []
+        board = self.initial.board
+        verifiedPiecesMtrx = [[False for _ in range(board.n)] for _ in range(board.n)]
+        for idx in listIndexes:
+            row = idx[0]
+            col = idx[1]
+            if verifiedPiecesMtrx[row][col] == True:
+                continue
+            board.grade[row][col] = self.canFixPiece(board, row, col)
+            if len(board.grade[row][col]) == 3:
+                    while [row,col] in adjacentList:
+                        adjacentList.remove([row, col])
+                    adjVer = board.adjacent_vertical_values(row, col)
+                    adjHor = board.adjacent_horizontal_values(row, col)
+                    if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
+                        adjacentList.append([row - 1, col])
+                    if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
+                        adjacentList.append([row + 1, col])
+                    if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
+                        adjacentList.append([row, col - 1]) 
+                    if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
+                        adjacentList.append([row, col + 1])
+            verifiedPiecesMtrx[row][col] = True
+        if len(adjacentList) != 0:
+            self.fixAdjacentPieces(adjacentList)
 
+        return
         
+
 if __name__ == "__main__":
     # TODO:
     # Ler o ficheiro do standard input,
@@ -444,9 +516,11 @@ if __name__ == "__main__":
     board = Board.parse_instance()
     # Criar uma instância de PipeMania:
     problem = PipeMania(board)
+    problem.fixPieces()
+    problem.initial.board.print()
     # Obter o nó solução usando a procura em profundidade:
-    goal_node = depth_first_tree_search(problem)
+    #goal_node = depth_first_tree_search(problem)
     #Verificar se foi atingida a solução
-    print("Is goal?", problem.goal_test(goal_node.state))
-    print("Solution:")
-    goal_node.state.board.print()
+    #print("Is goal?", problem.goal_test(goal_node.state))
+    #print("Solution:")
+    #goal_node.state.board.print()
