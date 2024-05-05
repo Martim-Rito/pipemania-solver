@@ -115,14 +115,16 @@ class PipeMania(Problem):
         #Percorre todas as colunas da linha a seguir
         for i in range (state.minRow):
             for j in range(state.board.n):
-                actions.extend(self.allActionsPiece(state.board.get_value(i, j), i, j))
+                if len(state.board.get_value(i, j)) != 3: 
+                    actions.extend(self.allActionsPiece(state.board.get_value(i, j), i, j))
         #Para o primeiro estado linha e coluna começa com -1,
         # não podemos aceder a essa linha -1, queremos só fazer o loop para as linhas seguintes
         if state.minRow != board.n: 
             #Percorre as colunas do resto da linha
             for col in range(state.minCol):
-                actions.extend(self.allActionsPiece(state.board.get_value(state.minRow, col),
-                state.minRow, col))
+                if len(state.board.get_value(i, j)) != 3:
+                    actions.extend(self.allActionsPiece(state.board.get_value(state.minRow, col),
+                    state.minRow, col))
         return actions
 
         
@@ -396,7 +398,7 @@ class PipeMania(Problem):
                 return 'VCF'
             if (cannotConnectLeft and cannotConnectTop) or (cannotConnectTop and hasBottomPieceF and 
             hasLeftPieceF) or (cannotConnectLeft and hasTopPieceF and hasRightPieceF) or (hasToConnectBottom and 
-            hasToConnectRight) or (hasToConnectRight and cannotConnectTop) or (hasToConnectBottom and cannotConnectBLeft) or (hasToConnectRight
+            hasToConnectRight) or (hasToConnectRight and cannotConnectTop) or (hasToConnectBottom and cannotConnectLeft) or (hasToConnectRight
             and hasRightPieceF and hasLeftPieceF) or (hasToConnectBottom and hasBottomPieceF and hasLeftPieceF):
                 return 'VBF'
             if (cannotConnectBottom and cannotConnectLeft) or (cannotConnectBottom and hasTopPieceF and 
@@ -517,10 +519,10 @@ if __name__ == "__main__":
     # Criar uma instância de PipeMania:
     problem = PipeMania(board)
     problem.fixPieces()
-    problem.initial.board.print()
     # Obter o nó solução usando a procura em profundidade:
-    #goal_node = depth_first_tree_search(problem)
+    goal_node = depth_first_tree_search(problem)
     #Verificar se foi atingida a solução
-    #print("Is goal?", problem.goal_test(goal_node.state))
-    #print("Solution:")
-    #goal_node.state.board.print()
+    if goal_node != None:
+        goal_node.state.board.print()
+    else:
+        print("Failure")
