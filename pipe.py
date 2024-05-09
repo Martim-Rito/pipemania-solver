@@ -80,9 +80,9 @@ class Board:
         for i in range(self.n):
             for j in range(self.n):
                 if j != self.n - 1:
-                    print(self.grade[i][j], end='\t')
+                    print(self.grade[i][j][:2], end='\t')
                 else: 
-                    print(self.grade[i][j])
+                    print(self.grade[i][j][:2])
 
 
     @staticmethod
@@ -484,33 +484,32 @@ class PipeMania(Problem):
     
 
     def fixPieces(self):
-        #TO DO
         #Percorrer todas as peças (usar board do estado inicial)
         #ver para cada uma se pode fixar - chamar função - meter igual a valor da função nesse sitio
         #Se puder adicionar à lista os indices dos adjacentes que ainda não estão fixos- retorna com length 3
         #Chamar função para fixar peças adjacentes que recebe a lista
         #Ver se está a alterar no board e no board do estado inicial - é suposto estar a alterar nos dois
         #Se não tiver por para alterar
-        #board = self.initial.board
-        #adjacentList = []
-        #for i in range(board.n):
-            #for j in range(board.n):
-                #board.grade[i][j] = self.canFixPiece(board, i, j)
-                #if len(board.grade[i][j]) == 3:
-                    #while [i,j] in adjacentList:
-                     #   adjacentList.remove([i, j])
-                    #adjVer = board.adjacent_vertical_values(i, j)
-                    #adjHor = board.adjacent_horizontal_values(i, j)
-                    #if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
-                    #    adjacentList.append([i - 1, j])
-                    #if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
-                    #    adjacentList.append([i + 1, j])
-                    #if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
-                    #    adjacentList.append([i, j - 1]) 
-                    #if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
-                    #    adjacentList.append([i, j + 1])
-        #if len(adjacentList) != 0:
-        #    self.fixAdjacentPieces(adjacentList)
+        board = self.initial.board
+        adjacentList = []
+        for i in range(board.n):
+            for j in range(board.n):
+                board.grade[i][j] = self.canFixPiece(board, i, j)
+                if len(board.grade[i][j]) == 3:
+                    while [i,j] in adjacentList:
+                        adjacentList.remove([i, j])
+                    adjVer = board.adjacent_vertical_values(i, j)
+                    adjHor = board.adjacent_horizontal_values(i, j)
+                    if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
+                        adjacentList.append([i - 1, j])
+                    if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
+                        adjacentList.append([i + 1, j])
+                    if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
+                        adjacentList.append([i, j - 1]) 
+                    if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
+                        adjacentList.append([i, j + 1])
+        if len(adjacentList) != 0:
+            self.fixAdjacentPieces(adjacentList)
 
         self.initial.totPossibleConnections = self.totPossibleConnectionsBoard(self.initial.board)
         self.initial.totalConnections = self.totalConnectionsBoard(self.initial.board)
@@ -570,7 +569,7 @@ if __name__ == "__main__":
     problem = PipeMania(board)
     problem.fixPieces()
     # Obter o nó solução usando a procura em profundidade:
-    goal_node = greedy_search(problem)
+    goal_node = depth_first_tree_search(problem)
     #Verificar se foi atingida a solução
     if goal_node != None:
         goal_node.state.board.print()
