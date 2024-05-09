@@ -20,12 +20,15 @@ from search import (
 
 class PipeManiaState:
     state_id = 0
+    
 
-    def __init__(self, board, minRow, minCol):
+    def __init__(self, board, minRow, minCol, totPossibleConnections, totalConnections):
         self.board = board
         self.id = PipeManiaState.state_id
         self.minRow = minRow
         self.minCol = minCol
+        self.totPossibleConnections = totPossibleConnections
+        self.totalConnections = totalConnections
         PipeManiaState.state_id += 1
 
     def __lt__(self, other):
@@ -77,9 +80,9 @@ class Board:
         for i in range(self.n):
             for j in range(self.n):
                 if j != self.n - 1:
-                    print(self.grade[i][j][:2], end='\t')
+                    print(self.grade[i][j], end='\t')
                 else: 
-                    print(self.grade[i][j][:2])
+                    print(self.grade[i][j])
 
 
     @staticmethod
@@ -101,7 +104,7 @@ class Board:
 
 class PipeMania(Problem):
     def __init__(self, board: Board):
-        self.initial = PipeManiaState(board, board.n, board.n)
+        self.initial = PipeManiaState(board, board.n, board.n, 0, 0)
         
     def allActionsPiece(self,piece: str, row: int, col:int):
         if piece[0] == 'L':
@@ -122,7 +125,7 @@ class PipeMania(Problem):
         if state.minRow != board.n: 
             #Percorre as colunas do resto da linha
             for col in range(state.minCol):
-                if len(state.board.get_value(i, j)) != 3:
+                if len(state.board.get_value(state.minRow, col)) != 3:
                     actions.extend(self.allActionsPiece(state.board.get_value(state.minRow, col),
                     state.minRow, col))
         return actions
@@ -186,6 +189,7 @@ class PipeMania(Problem):
         col = action[1]
         typeOfAction = action[2]
         board = state.board
+        connectionsPieceBefore = self.totalConnectionsPiece(board, row, col)
         resultBoardGrade = [[0 for _ in range(board.n)] for _ in range(board.n)]
         for i in range(board.n):
             for j in range(board.n):
@@ -195,7 +199,9 @@ class PipeMania(Problem):
 
         (newMinRow, newMinCol) = self.minIndex(row, col, state.minRow, state.minCol)
 
-        return PipeManiaState(resultBoard, newMinRow, newMinCol)
+        boardConnectionsAfter = state.totalConnections - connectionsPieceBefore + self.totalConnectionsPiece(resultBoard, row, col)
+
+        return PipeManiaState(resultBoard, newMinRow, newMinCol, state.totPossibleConnections, boardConnectionsAfter)
 
 
     def hasTopConnection(self, piece:str) -> bool:
@@ -297,6 +303,8 @@ class PipeMania(Problem):
         return True
                 
     def goal_test(self, state: PipeManiaState) -> bool: 
+        if state.totPossibleConnections != state.totalConnections:
+            return False
         board = state.board
         WHITE = 0
         adjList = self.convertBoardToGraph(board)
@@ -307,10 +315,8 @@ class PipeMania(Problem):
         return self.verifyNotConectedFronteer(board)
 
 
-    def h(self, node: Node):
-        """Função heuristica utilizada para a procura A*."""
-        # TODO
-        pass
+    def h (self, node: Node):
+        return node.state.totPossibleConnections - node.state.totalConnections
 
     def cannotConnectTop(self, board: Board, row:int, col: int) -> bool:
         if row == 0:
@@ -434,6 +440,49 @@ class PipeMania(Problem):
                 return 'BCF'
         return board.grade[row][col]
 
+
+
+    def totPossibleConnectionsPiece(self, piece:str) -> int:
+            if piece[0] == 'V' or piece[0] == 'L':
+                return 2
+            if piece[0] == 'F':
+                return 1
+            return 3
+
+    def totalConnectionsPiece(self, board:Board, row: int, col: int) -> int:
+        piece =  board.grade[row][col] 
+        result = 0
+        (topPiece, bottomPiece) = board.adjacent_vertical_values(row, col)
+        (leftPiece, rightPiece) = board.adjacent_horizontal_values(row, col)
+        if topPiece != "" and self.canConnectTopBottom(topPiece, piece):
+            result += 1
+        if bottomPiece != "" and self.canConnectTopBottom(piece, bottomPiece):
+            result += 1
+        if leftPiece != "" and self.canConnectLeftRight(leftPiece, piece):
+            result += 1
+        if rightPiece != "" and self.canConnectLeftRight(piece, rightPiece):
+            result += 1
+        
+        return result
+            
+
+
+        
+    def totPossibleConnectionsBoard(self, board) -> int:
+        totPossConnect = 0
+        for row in range(board.n):
+            for col in range(board.n):
+                totPossConnect += self.totPossibleConnectionsPiece(board.grade[row][col])
+        return totPossConnect
+
+    def totalConnectionsBoard(self, board) -> int:
+        totalConnections = 0
+        for row in range(board.n):
+            for col in range(board.n):
+                totalConnections += self.totalConnectionsPiece(board, row, col)
+        return totalConnections
+    
+
     def fixPieces(self):
         #TO DO
         #Percorrer todas as peças (usar board do estado inicial)
@@ -442,30 +491,31 @@ class PipeMania(Problem):
         #Chamar função para fixar peças adjacentes que recebe a lista
         #Ver se está a alterar no board e no board do estado inicial - é suposto estar a alterar nos dois
         #Se não tiver por para alterar
-        board = self.initial.board
-        adjacentList = []
-        for i in range(board.n):
-            for j in range(board.n):
-                board.grade[i][j] = self.canFixPiece(board, i, j)
-                if len(board.grade[i][j]) == 3:
-                    while [i,j] in adjacentList:
-                        adjacentList.remove([i, j])
-                    adjVer = board.adjacent_vertical_values(i, j)
-                    adjHor = board.adjacent_horizontal_values(i, j)
-                    if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
-                        adjacentList.append([i - 1, j])
-                    if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
-                        adjacentList.append([i + 1, j])
-                    if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
-                        adjacentList.append([i, j - 1]) 
-                    if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
-                        adjacentList.append([i, j + 1])
-        if len(adjacentList) != 0:
-            self.fixAdjacentPieces(adjacentList)
+        #board = self.initial.board
+        #adjacentList = []
+        #for i in range(board.n):
+            #for j in range(board.n):
+                #board.grade[i][j] = self.canFixPiece(board, i, j)
+                #if len(board.grade[i][j]) == 3:
+                    #while [i,j] in adjacentList:
+                     #   adjacentList.remove([i, j])
+                    #adjVer = board.adjacent_vertical_values(i, j)
+                    #adjHor = board.adjacent_horizontal_values(i, j)
+                    #if len(adjVer[0]) != 3 and len(adjVer[0]) != 0:
+                    #    adjacentList.append([i - 1, j])
+                    #if len(adjVer[1]) != 3 and len(adjVer[1]) != 0:
+                    #    adjacentList.append([i + 1, j])
+                    #if len(adjHor[0]) != 3 and len(adjHor[0]) != 0:
+                    #    adjacentList.append([i, j - 1]) 
+                    #if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
+                    #    adjacentList.append([i, j + 1])
+        #if len(adjacentList) != 0:
+        #    self.fixAdjacentPieces(adjacentList)
+
+        self.initial.totPossibleConnections = self.totPossibleConnectionsBoard(self.initial.board)
+        self.initial.totalConnections = self.totalConnectionsBoard(self.initial.board)
         return
                 
-
-
 
     def fixAdjacentPieces(self, listIndexes: []) -> []:
         #TO DO
@@ -504,7 +554,7 @@ class PipeMania(Problem):
             self.fixAdjacentPieces(adjacentList)
 
         return
-        
+
 
 if __name__ == "__main__":
     # TODO:
@@ -520,7 +570,7 @@ if __name__ == "__main__":
     problem = PipeMania(board)
     problem.fixPieces()
     # Obter o nó solução usando a procura em profundidade:
-    goal_node = depth_first_tree_search(problem)
+    goal_node = greedy_search(problem)
     #Verificar se foi atingida a solução
     if goal_node != None:
         goal_node.state.board.print()
