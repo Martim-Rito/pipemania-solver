@@ -22,11 +22,9 @@ class PipeManiaState:
     state_id = 0
     
 
-    def __init__(self, board, minRow, minCol, totPossibleConnections, totalConnections):
+    def __init__(self, board, totPossibleConnections, totalConnections):
         self.board = board
         self.id = PipeManiaState.state_id
-        self.minRow = minRow
-        self.minCol = minCol
         self.totPossibleConnections = totPossibleConnections
         self.totalConnections = totalConnections
         PipeManiaState.state_id += 1
@@ -104,7 +102,7 @@ class Board:
 
 class PipeMania(Problem):
     def __init__(self, board: Board):
-        self.initial = PipeManiaState(board, board.n, board.n, 0, 0)
+        self.initial = PipeManiaState(board, 0, 0)
         
     def allActionsPiece(self,piece: str, row: int, col:int):
         if piece[0] == 'L':
@@ -114,21 +112,13 @@ class PipeMania(Problem):
         
     
     def actions(self, state: PipeManiaState):
-        actions = []
-        #Percorre todas as colunas da linha a seguir
-        for i in range (state.minRow):
+        #Percorre toda a matriz até encontrar uma peça não bloqueada
+        for i in range (state.board.n):
             for j in range(state.board.n):
-                if len(state.board.get_value(i, j)) != 3: 
-                    actions.extend(self.allActionsPiece(state.board.get_value(i, j), i, j))
-        #Para o primeiro estado linha e coluna começa com -1,
-        # não podemos aceder a essa linha -1, queremos só fazer o loop para as linhas seguintes
-        if state.minRow != board.n: 
-            #Percorre as colunas do resto da linha
-            for col in range(state.minCol):
-                if len(state.board.get_value(state.minRow, col)) != 3:
-                    actions.extend(self.allActionsPiece(state.board.get_value(state.minRow, col),
-                    state.minRow, col))
-        return actions
+                if len(state.board.grade[i][j]) == 2:
+                    return self.allOptionsPiece(state.board,i, j)
+        #Se todas as peças tiverem bloqueadas retorna vazio
+        return []
 
         
 
@@ -187,7 +177,7 @@ class PipeMania(Problem):
     def result(self, state: PipeManiaState, action):
         row = action[0]
         col = action[1]
-        typeOfAction = action[2]
+        newPiece = action[2]
         board = state.board
         connectionsPieceBefore = self.totalConnectionsPiece(board, row, col)
         resultBoardGrade = [[0 for _ in range(board.n)] for _ in range(board.n)]
@@ -195,13 +185,11 @@ class PipeMania(Problem):
             for j in range(board.n):
                 resultBoardGrade[i][j] = board.grade[i][j]
         resultBoard = Board(resultBoardGrade, board.n)
-        resultBoard.grade[row][col] = self.rotate(board.grade[row][col], typeOfAction)
+        resultBoard.grade[row][col] = newPiece
 
-        (newMinRow, newMinCol) = self.minIndex(row, col, state.minRow, state.minCol)
+        boardConnectionsAfter = state.totalConnections + 2 * (self.totalConnectionsPiece(resultBoard, row, col) - connectionsPieceBefore)
 
-        boardConnectionsAfter = state.totalConnections - connectionsPieceBefore + self.totalConnectionsPiece(resultBoard, row, col)
-
-        return PipeManiaState(resultBoard, newMinRow, newMinCol, state.totPossibleConnections, boardConnectionsAfter)
+        return PipeManiaState(resultBoard, state.totPossibleConnections, boardConnectionsAfter)
 
 
     def hasTopConnection(self, piece:str) -> bool:
@@ -405,7 +393,7 @@ class PipeMania(Problem):
             if (cannotConnectLeft and cannotConnectTop) or (cannotConnectTop and hasBottomPieceF and 
             hasLeftPieceF) or (cannotConnectLeft and hasTopPieceF and hasRightPieceF) or (hasToConnectBottom and 
             hasToConnectRight) or (hasToConnectRight and cannotConnectTop) or (hasToConnectBottom and cannotConnectLeft) or (hasToConnectRight
-            and hasRightPieceF and hasLeftPieceF) or (hasToConnectBottom and hasBottomPieceF and hasLeftPieceF):
+            and hasRightPieceF and hasTopPieceF) or (hasToConnectBottom and hasBottomPieceF and hasLeftPieceF):
                 return 'VBF'
             if (cannotConnectBottom and cannotConnectLeft) or (cannotConnectBottom and hasTopPieceF and 
             hasLeftPieceF) or (cannotConnectLeft and hasBottomPieceF and hasRightPieceF) or (hasToConnectTop and 
@@ -509,7 +497,7 @@ class PipeMania(Problem):
                     if len(adjHor[1]) != 3 and len(adjHor[1]) != 0:
                         adjacentList.append([i, j + 1])
         if len(adjacentList) != 0:
-            self.fixAdjacentPieces(adjacentList)
+           self.fixAdjacentPieces(adjacentList)
 
         self.initial.totPossibleConnections = self.totPossibleConnectionsBoard(self.initial.board)
         self.initial.totalConnections = self.totalConnectionsBoard(self.initial.board)
@@ -558,7 +546,7 @@ class PipeMania(Problem):
     """
     Returns the list of the actions that are possible for a piece, in a row and a col. 
     """
-    def allOptionsPiece(self, board, row, col) -> [str]:
+    def allOptionsPiece(self, board, row, col) -> [(int, int, str)]:
         cannotConnectTop = self.cannotConnectTop(board, row, col)
         cannotConnectBottom = self.cannotConnectBottom(board, row, col)
         cannotConnectLeft = self.cannotConnectLeft(board, row, col)
@@ -633,6 +621,6 @@ if __name__ == "__main__":
     goal_node = depth_first_tree_search(problem)
     #Verificar se foi atingida a solução
     if goal_node != None:
-        goal_node.state.board.print()
+       goal_node.state.board.print()
     else:
-        print("Failure")
+      print("Failure")
