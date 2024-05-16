@@ -555,6 +555,67 @@ class PipeMania(Problem):
         return
 
 
+    """
+    Returns the list of the actions that are possible for a piece, in a row and a col. 
+    """
+    def allOptionsPiece(self, board, row, col) -> [str]:
+        cannotConnectTop = self.cannotConnectTop(board, row, col)
+        cannotConnectBottom = self.cannotConnectBottom(board, row, col)
+        cannotConnectLeft = self.cannotConnectLeft(board, row, col)
+        cannotConnectRight = self.cannotConnectRight(board, row, col)
+
+        hasTopPieceF = self.hasTopPieceF(board, row, col)
+        hasBottomPieceF = self.hasBottomPieceF(board, row, col)
+        hasLeftPieceF = self.hasLeftPieceF(board, row, col)
+        hasRightPieceF = self.hasRightPieceF(board, row, col)
+
+        hasToConnectTop = self.hasToConnectTop(board, row, col)
+        hasToConnectBottom = self.hasToConnectBottom(board, row, col)
+        hasToConnectLeft = self.hasToConnectLeft(board, row, col)
+        hasToConnectRight = self.hasToConnectRight(board, row, col)
+
+        allOptions = []
+        
+        if board.grade[row][col][0] == 'V':
+            if not(hasToConnectRight or hasToConnectBottom or cannotConnectLeft or cannotConnectTop or (hasLeftPieceF and hasTopPieceF)):
+                allOptions.append((row, col, 'VCF'))
+            if not(hasToConnectTop or hasToConnectLeft or cannotConnectBottom or cannotConnectRight or (hasBottomPieceF and hasRightPieceF)):
+                allOptions.append((row, col, 'VBF'))
+            if not(hasToConnectRight or hasToConnectTop or cannotConnectLeft or cannotConnectBottom or (hasLeftPieceF and hasBottomPieceF)):
+                allOptions.append((row, col, 'VEF'))
+            if not(hasToConnectLeft or hasToConnectBottom or cannotConnectRight or cannotConnectTop or (hasRightPieceF and hasTopPieceF)):
+                allOptions.append((row, col, 'VDF'))
+
+        if board.grade[row][col][0] == 'B':
+            if not(hasToConnectBottom or cannotConnectRight or cannotConnectTop or cannotConnectLeft or (hasRightPieceF and hasTopPieceF and hasLeftPieceF)):
+                allOptions.append((row, col, 'BCF'))
+            if not(hasToConnectTop or cannotConnectRight or cannotConnectBottom or cannotConnectLeft or (hasRightPieceF and hasBottomPieceF and hasLeftPieceF)):
+                allOptions.append((row, col, 'BBF'))
+            if not(hasToConnectRight or cannotConnectTop or cannotConnectLeft or cannotConnectBottom or (hasTopPieceF and hasLeftPieceF and hasBottomPieceF)):
+                allOptions.append((row, col, 'BEF'))
+            if not(hasToConnectLeft or cannotConnectRight or cannotConnectTop or cannotConnectBottom or (hasRightPieceF and hasTopPieceF and hasBottomPieceF)):
+                allOptions.append((row, col, 'BDF'))
+
+        if board.grade[row][col][0] == 'L':
+            if not(hasToConnectBottom or hasToConnectTop or cannotConnectLeft or cannotConnectRight or (hasRightPieceF and hasLeftPieceF)):
+                allOptions.append((row, col,'LHF'))
+            if not(hasToConnectLeft or hasToConnectRight or cannotConnectBottom or cannotConnectTop or (hasBottomPieceF and hasTopPieceF)):
+                allOptions.append((row, col, 'LVF'))
+            
+        if board.grade[row][col][0] == 'F':
+            if not(hasToConnectLeft or hasToConnectRight or hasToConnectBottom or cannotConnectTop or hasTopPieceF):
+                allOptions.append((row, col, 'FCF'))
+            if not(hasToConnectLeft or hasToConnectRight or hasToConnectTop or cannotConnectBottom or hasBottomPieceF):
+                allOptions.append((row, col, 'FBF'))
+            if not(hasToConnectTop or hasToConnectRight or hasToConnectBottom or cannotConnectLeft or hasLeftPieceF):
+                allOptions.append((row, col, 'FEF'))
+            if not(hasToConnectLeft or hasToConnectTop or hasToConnectBottom or cannotConnectRight or hasRightPieceF):
+                allOptions.append((row, col, 'FDF'))
+
+        return allOptions
+
+
+
 if __name__ == "__main__":
     # TODO:
     # Ler o ficheiro do standard input,
