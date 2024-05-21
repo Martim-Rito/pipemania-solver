@@ -104,11 +104,7 @@ class PipeMania(Problem):
     def __init__(self, board: Board):
         self.initial = PipeManiaState(board, 0, 0)
         
-    def allActionsPiece(self,piece: str, row: int, col:int):
-        if piece[0] == 'L':
-            return [(row, col, 0)]
-        else :
-            return [(row, col, -1),(row, col, 0), (row, col, 1)]
+    
         
     
     def actions(self, state: PipeManiaState):
@@ -120,59 +116,6 @@ class PipeMania(Problem):
         #Se todas as peças tiverem bloqueadas retorna vazio
         return []
 
-        
-
-
-    def rotate180(self, piece: str) -> str:
-        if piece[0] == 'L':
-            if piece[1] == 'V':
-                return piece[:-1] + 'H'
-            if piece[1] == 'H':
-                return piece[:-1] + 'V'
-        
-        if piece[1] == 'D':
-            return piece[:-1] + 'E'
-        if piece[1] == 'E':
-            return piece[:-1] + 'D'
-        if piece[1] == 'C':
-            return piece[:-1] + 'B'
-        if piece[1] == 'B':
-            return piece[:-1] + 'C'
-
-    def rotate90Clock(self, piece: str) -> str:
-        if piece[1] == 'D':
-            return piece[:-1] + 'B'
-        if piece[1] == 'E':
-            return piece[:-1] + 'C'
-        if piece[1] == 'C':
-            return piece[:-1] + 'D'
-        if piece[1] == 'B':
-            return piece[:-1] + 'E'
-
-    def rotate90AntiClock(self, piece: str) -> str:
-        if piece[1] == 'D':
-            return piece[:-1] + 'C'
-        if piece[1] == 'E':
-            return piece[:-1] + 'B'
-        if piece[1] == 'C':
-            return piece[:-1] + 'E'
-        else:
-            return piece[:-1] + 'D'
-        
-    def rotate(self, piece: str, action: int) -> str:
-
-        if action == 0 and (piece[0] == 'F' or piece[0] == 'B' or piece[0] == 'V' or piece[0] == 'L'):
-            return self.rotate180(piece)
-        if action == 1 and (piece[0] == 'F' or piece[0] == 'B' or piece[0] == 'V'):
-            return self.rotate90Clock(piece)
-        if action == -1 and (piece[0] == 'F' or piece[0] == 'B' or piece[0] == 'V'):
-            return self.rotate90AntiClock(piece)
-        print("Error, the action is invalid")
-
-    def minIndex(self, row1:int, col1:int, row2:int, col2:int) -> (int, int):
-        if row1 < row2 or ((row1 == row2) and (col1 < col2)):
-            return (row1, col1)
-        return (row2, col2)
 
     def result(self, state: PipeManiaState, action):
         row = action[0]
@@ -230,7 +173,7 @@ class PipeMania(Problem):
         return boardSize * row + col
 
 
-    def areAllConnected(self, board:Board) -> bool:
+    def isOneSCC(self, board:Board) -> bool:
         adjacents = [(0,0)]
         colors = [[0 for _ in range(board.n)] for _ in range(board.n)]
         while len(adjacents) != 0:
@@ -263,48 +206,6 @@ class PipeMania(Problem):
                     return False
         return True
 
-  
-
-    def dfs(self, adjList, size):
-        WHITE = 0
-        GREY = 1
-        BLACK = 2
-        colors = []
-        for i in range(size):
-            colors.append(WHITE)
-
-        return self.dfs_visit(adjList, 0, colors)
-        
-    def dfs_visit(self, adj_list, node, colors):
-        WHITE = 0
-        GREY = 1
-        BLACK = 2
-
-        colors[node] = GREY
-
-        for adj in adj_list[node]:
-            if colors[adj] == WHITE:
-                self.dfs_visit(adj_list, adj, colors)
-        
-        colors[node] = BLACK
-
-        return colors
-        
-    """
-    Função que verifica se existe alguma peça presente no tabuleiro, tem uma ligação para fora do tabuleiro
-    """    
-    def verifyNotConectedFronteer(self, board: Board) -> bool:
-        for i in range(board.n):
-            if self.hasLeftConnection(board.grade[i][0]):
-                return False
-            if self.hasRightConnection(board.grade[i][board.n-1]):
-                return False
-            if self.hasTopConnection(board.grade[0][i]):
-                return False
-            if self.hasBottomConnection(board.grade[board.n-1][i]):
-                return False
-        return True
-
     def areAllPiecesFixed(self, board: Board) -> bool:
         for i in range(board.n):
             for j in range(board.n):
@@ -318,13 +219,7 @@ class PipeMania(Problem):
             return False
         if state.state_id == 1 and self.areAllPiecesFixed(state.board): 
             return True
-        if self.areAllConnected(state.board) == False:
-            return False
-        return self.verifyNotConectedFronteer(board)
-
-
-    def h (self, node: Node):
-        return node.state.totPossibleConnections - node.state.totalConnections
+        return self.isOneSCC(state.board)
 
     def cannotConnectTop(self, board: Board, row:int, col: int) -> bool:
         if row == 0:
@@ -449,7 +344,6 @@ class PipeMania(Problem):
         return board.grade[row][col]
 
 
-
     def totPossibleConnectionsPiece(self, piece:str) -> int:
             if piece[0] == 'V' or piece[0] == 'L':
                 return 2
@@ -472,10 +366,7 @@ class PipeMania(Problem):
             result += 1
         
         return result
-            
-
-
-        
+              
     def totPossibleConnectionsBoard(self, board) -> int:
         totPossConnect = 0
         for row in range(board.n):
