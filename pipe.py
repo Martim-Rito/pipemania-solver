@@ -229,26 +229,41 @@ class PipeMania(Problem):
     def convertRowAndColInGraphIdx(self, row:int, col:int, boardSize:int) -> int:
         return boardSize * row + col
 
-    def convertBoardToGraph(self, board: Board):
-        adjList = [[] for _ in range(board.n ** 2)]
-        for row in range(board.n):
-            for col in range(board.n):
-                idxAdjList = self.convertRowAndColInGraphIdx(row,col, board.n)
-                hrzAdjPieces = board.adjacent_horizontal_values(row, col)
-                vrtAdjPieces = board.adjacent_vertical_values(row, col)
-                if(hrzAdjPieces[0] != "" and self.canConnectLeftRight(hrzAdjPieces[0], board.grade[row][col])):   
-                    adjList[idxAdjList].append(self.convertRowAndColInGraphIdx(row, col - 1, board.n)) 
-                
-                if(hrzAdjPieces[1] != "" and self.canConnectLeftRight(board.grade[row][col], hrzAdjPieces[1])):
-                    adjList[idxAdjList].append(self.convertRowAndColInGraphIdx(row, col + 1, board.n))      
-                                
-                if(vrtAdjPieces[0] != "" and self.canConnectTopBottom(vrtAdjPieces[0], board.grade[row][col])):   
-                    adjList[idxAdjList].append(self.convertRowAndColInGraphIdx(row - 1, col, board.n)) 
 
-                if(vrtAdjPieces[1] != "" and self.canConnectTopBottom( board.grade[row][col], vrtAdjPieces[1])):   
-                    adjList[idxAdjList].append(self.convertRowAndColInGraphIdx(row + 1, col, board.n)) 
-        
-        return adjList
+    def areAllConnected(self, board:Board) -> bool:
+        adjacents = [(0,0)]
+        colors = [[0 for _ in range(board.n)] for _ in range(board.n)]
+        while len(adjacents) != 0:
+            (row,col) = adjacents.pop()
+            hrzAdjPieces = board.adjacent_horizontal_values(row, col)
+            vrtAdjPieces = board.adjacent_vertical_values(row, col)
+            if(hrzAdjPieces[0] != "" and self.canConnectLeftRight(hrzAdjPieces[0], board.grade[row][col])):   
+                if colors[row][col - 1] != 1:
+                    colors[row][col - 1] = 1
+                    adjacents.append((row, col - 1)) 
+            
+            if(hrzAdjPieces[1] != "" and self.canConnectLeftRight(board.grade[row][col], hrzAdjPieces[1])):
+                if colors[row][col + 1] != 1:
+                    colors[row][col + 1] = 1
+                    adjacents.append((row, col + 1))       
+                            
+            if(vrtAdjPieces[0] != "" and self.canConnectTopBottom(vrtAdjPieces[0], board.grade[row][col])):   
+                if colors[row - 1][col] != 1:
+                    colors[row - 1][col] = 1
+                    adjacents.append((row - 1, col)) 
+
+            if(vrtAdjPieces[1] != "" and self.canConnectTopBottom( board.grade[row][col], vrtAdjPieces[1])):   
+                if colors[row + 1][col] != 1:
+                    colors[row + 1][col] = 1
+                    adjacents.append((row + 1, col)) 
+
+        for i in range(board.n):
+            for j in range(board.n):
+                if colors[i][j] == 0:
+                    return False
+        return True
+
+  
 
     def dfs(self, adjList, size):
         WHITE = 0
@@ -289,17 +304,22 @@ class PipeMania(Problem):
             if self.hasBottomConnection(board.grade[board.n-1][i]):
                 return False
         return True
+
+    def areAllPiecesFixed(self, board: Board) -> bool:
+        for i in range(board.n):
+            for j in range(board.n):
+                if len(board.grade[i][j]) == 2:
+                    return False
+        return True
+
                 
     def goal_test(self, state: PipeManiaState) -> bool: 
         if state.totPossibleConnections != state.totalConnections:
             return False
-        board = state.board
-        WHITE = 0
-        adjList = self.convertBoardToGraph(board)
-        colors = self.dfs(adjList, board.n ** 2)
-        for color in colors:
-            if color == WHITE:
-                return False
+        if state.state_id == 1 and self.areAllPiecesFixed(state.board): 
+            return True
+        if self.areAllConnected(state.board) == False:
+            return False
         return self.verifyNotConectedFronteer(board)
 
 
